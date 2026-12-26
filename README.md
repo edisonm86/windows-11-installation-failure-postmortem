@@ -1,75 +1,46 @@
-# Windows 11 Installation Failure - Postmortem
-## Summary
-This postmortem outlines the troubleshooting and resolution of a Windows 11 installation failure on an MSI MAG X570 Tomahawk WiFi motherboard with an NVMe M.2 SSD. The issue began after an improper shutdown caused by a power outage, which left the system unable to boot past the Windows logo. Multiple installation attempts failed at the first restart, leading to repeated boot errors and repair loops. The root cause was determined to be a failing M.2 SSD.
+# Windows 11 installation failure: postmortem
 
----
+After a power outage caused an improper shutdown, Windows 11 wouldn't boot past the logo, and every reinstall failed at the first restart. Replacing the NVMe drive fixed it.
 
-## Incident Timeline
+**Hardware:** MSI MAG X570 Tomahawk WiFi, NVMe M.2 SSD
 
-### **Initial Symptom**
-- Windows 11 system failed to boot into the OS.
-- Encountered **Startup Repair couldn’t repair your PC** message.
-- Log file referenced: `E:\Windows\System32\Logfiles\Srt\SrtTrail.txt`.
+## What happened
 
-**Screenshot:**  
-<img width="1470" height="983" alt="image" src="https://github.com/user-attachments/assets/34813c5d-e15f-4ae0-9f60-89d87481a483" />
+Windows went to Startup Repair, which reported that it couldn't repair the PC and pointed to `E:\Windows\System32\Logfiles\Srt\SrtTrail.txt`.
 
+<img width="1470" height="983" alt="Startup Repair error screen" src="https://github.com/user-attachments/assets/34813c5d-e15f-4ae0-9f60-89d87481a483" />
 
----
+I tried three things first:
 
-### **First Troubleshooting Attempts**
-1. Tried booting into **Safe Mode** — looped back into Startup Repair.
-2. Attempted **Reset this PC** — failed with an error about improper shutdown during installation.
-3. Began a fresh Windows 11 installation — during setup, converted disk from **MBR → GPT**.
+1. Safe Mode looped back to Startup Repair.
+2. Reset this PC failed with an error about an improper shutdown during installation.
+3. I started a clean install and converted the disk from MBR to GPT during setup.
 
----
-
-### **Secondary Symptom**
-After removing the Windows installation USB on first restart, system displayed:
+When I removed the USB installer at the first restart, the PC showed:
 
 > `Reboot and Select proper Boot device or Insert Boot Media`
 
-**Screenshot:**  
-<img width="1230" height="400" alt="image" src="https://github.com/user-attachments/assets/48336fed-cc8c-451e-89c2-bbefb45b9797" />
+<img width="1230" height="400" alt="Boot device error message" src="https://github.com/user-attachments/assets/48336fed-cc8c-451e-89c2-bbefb45b9797" />
 
+## Narrowing it down
 
----
+I first suspected a boot mode mismatch (UEFI vs. Legacy/CSM), so I checked the firmware side:
 
-## Root Cause Investigation
-- Initially suspected incorrect boot mode (UEFI vs. Legacy/CSM).
-- Updated motherboard (MAG X570 Tomahawk WiFi) BIOS to latest firmware (`3/20/2025`, Version `E7C84AMS.1I0`).
-- Confirmed M.2 drive was installed correctly and detected in BIOS.
-- Verified Boot Mode set to **UEFI**, CSM disabled, and drive visible under NVMe devices.
-- Still encountered installation interruption after first restart.
+- Updated the BIOS to version `E7C84AMS.1I0` (3/20/2025)
+- Confirmed the drive was seated properly and listed under NVMe devices
+- Confirmed UEFI boot mode was on and CSM was off
 
----
+The install still failed after the first restart. That left the drive itself.
 
-## Resolution
-- Swapped out problematic M.2 SSD with another NVMe drive.
-- Windows 11 installed successfully on replacement drive with no errors.
-- Repurposed the original M.2 SSD as a secondary storage drive after confirming BIOS detection.
+## Fix
 
----
+I swapped in a different NVMe drive and Windows 11 installed without errors. I then confirmed UEFI boot and set Windows Boot Manager as the first boot device.
 
-## Post-Resolution Actions
-1. **Drive Health Testing**  
-   - Ran **CrystalDiskInfo**
-   - **chkdsk /f /r** for full surface scan.
+Because the install worked once the drive was replaced, I put the root cause down to a failing SSD. I ran CrystalDiskInfo and `chkdsk /f /r` afterward, and the old drive is now secondary storage.
 
-2. **System Configuration Verification**  
-   - UEFI boot confirmed.
-   - Windows Boot Manager set as primary boot device in BIOS.
+## What I'd do differently
 
----
-
-## Lessons Learned
-- A failing NVMe drive can cause installation interruptions even when detected by BIOS.
-- Always verify drive health before OS installation on suspect media.
-- Removing the USB install media at the correct time is critical to avoid boot loop issues.
-- BIOS update can resolve hardware detection issues, but not underlying drive health problems.
-
----
-
-## Next Steps
-- Perform full health check on the faulty M.2 SSD.
-- Keep spare bootable USB media for recovery and diagnostics.
+- Check drive health before reinstalling. A drive can show up in the BIOS and still be failing.
+- Treat a BIOS update as a fix for detection problems only. It won't help a bad drive.
+- Watch when the USB installer comes out, since the timing can cause its own boot errors.
+- Keep a spare bootable USB ready for recovery and diagnostics.
