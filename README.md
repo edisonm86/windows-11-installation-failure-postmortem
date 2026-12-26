@@ -36,11 +36,12 @@ The install still failed after the first restart. That left the drive itself.
 
 I swapped in a different NVMe drive and Windows 11 installed without errors. I then confirmed UEFI boot and set Windows Boot Manager as the first boot device.
 
-Because the install worked once the drive was replaced, I put the root cause down to a failing SSD. I ran CrystalDiskInfo and `chkdsk /f /r` afterward, and the old drive is now secondary storage.
+Because the install worked once the drive was replaced, the old SSD is the most likely cause. I can't call it confirmed: I ran CrystalDiskInfo and `chkdsk /f /r` on it afterward but didn't record the results. The drive is now secondary storage.
 
 ## What I'd do differently
 
 - Check drive health before reinstalling. A drive can show up in the BIOS and still be failing.
 - Treat a BIOS update as a fix for detection problems only. It won't help a bad drive.
 - Watch when the USB installer comes out, since the timing can cause its own boot errors.
+- Save test results as I go, so the cause can be confirmed later.
 - Keep a spare bootable USB ready for recovery and diagnostics.
